@@ -1,0 +1,14 @@
+[Unit]
+Description=H618 FD650 front-panel system monitor
+After=local-fs.target time-sync.target
+Conflicts=h618-openvfd.service h618-vfd-clock.service
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/sbin/modprobe -r openvfd
+ExecStart=/usr/sbin/h618-vfd-monitor
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

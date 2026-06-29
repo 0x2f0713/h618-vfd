@@ -2,6 +2,8 @@
 
 Small userspace clock/metrics driver for the Transpeed/Vontar H618 7-segment front panel.
 
+This project intentionally does not require a custom kernel VFD driver or a device-tree binding. The display is driven from userspace through kernel GPIO sysfs using the GPIOs recovered from the Android DTB.
+
 Recovered hardware mapping from the Android DTB:
 
 - Controller protocol: FD650/FD655-style 2-wire protocol
@@ -15,6 +17,7 @@ Install on the board:
 
 ```sh
 cd /root/h618-vfd-fd650
+make check
 make clean all
 make install
 ```
@@ -63,3 +66,18 @@ Digit/status index mapping used by the utility:
 - `5`: hidden/status byte at FD650 address `0x66`
 
 The old generic `h618-openvfd.service` is intentionally disabled because OpenVFD's bundled FD628 path did not match this panel.
+
+## Kernel and Device Tree Notes
+
+Required kernel support:
+
+- Allwinner H616/H618 pinctrl GPIO support, which exposes GPIO chip `300b000.pinctrl`
+- GPIO sysfs support at `/sys/class/gpio/export`
+- `systemd` for the provided services
+
+No extra DT overlay is required on the tested Armbian image. The Android DTB node was only used to recover the physical wiring:
+
+- `fd628_gpio_clk = <&pio 8 11 0>` -> `PI11` -> Linux GPIO `267`
+- `fd628_gpio_dat = <&pio 8 12 0>` -> `PI12` -> Linux GPIO `268`
+
+If a future image does not expose `/sys/class/gpio/export`, this userspace driver will not be able to request the pins. In that case either enable `CONFIG_GPIO_SYSFS` in the kernel or port the daemon to the GPIO character-device API. A reference DT overlay is included at `dt/sun50i-h618-fd650-vfd.dtso`, but it is metadata only; it does not replace GPIO kernel support and does not create a kernel display driver.

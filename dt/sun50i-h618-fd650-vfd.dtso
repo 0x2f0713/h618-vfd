@@ -1,0 +1,38 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Reference-only metadata for the Transpeed/Vontar H618 FD650 front panel.
+ *
+ * The userspace daemon in this repository does not require this overlay.
+ * It directly requests the GPIOs through /sys/class/gpio. This DT node is
+ * provided so the recovered Android wiring is versioned with the source and
+ * so a future kernel driver can bind to the same properties if needed.
+ *
+ * GPIO_ACTIVE_HIGH = 0, GPIO_ACTIVE_LOW = 1.
+ */
+
+/ {
+    compatible = "allwinner,sun50i-h618";
+
+    fragment@0 {
+        target-path = "/";
+
+        __overlay__ {
+            h618_vfd_fd650: h618-vfd-fd650 {
+                compatible = "h618,fd650-vfd-userspace";
+                status = "okay";
+
+                /* Android allwinner,fd628_dev naming, electrically FD650-style. */
+                clk-gpios = <&pio 8 11 0>;      /* PI11 */
+                dat-gpios = <&pio 8 12 0>;      /* PI12 */
+
+                normal-led-gpios = <&pio 7 6 1>;  /* PH6, active low */
+                standby-led-gpios = <&pio 7 7 0>; /* PH7, active high */
+
+                fd650-base-address = <0x68>;
+                brightness-level = <2>;
+            };
+        };
+    };
+};

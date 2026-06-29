@@ -5,9 +5,12 @@ SYSTEMD_DIR ?= /etc/systemd/system
 
 BIN = h618-vfd-clock h618-vfd-monitor h618-vfd-test
 
-.PHONY: all install clean
+.PHONY: all check install install-binaries install-clock install-monitor clean
 
 all: $(BIN)
+
+check:
+	sh tools/check-platform.sh
 
 h618-vfd-clock: h618-vfd-clock.c
 	$(CC) $(CFLAGS) -o $@ $<
